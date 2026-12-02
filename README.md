@@ -1,7 +1,7 @@
 # ⚡ RESUMATE AI — AI-Powered Resume & Cover Letter Studio
 
 > **"Where your skills meet intelligent technology and opportunities meet preparation."**  
-> *Developed as part of the Generative AI Internship at **Wyntrix Innovation OPC Private Limited**.*
+> *Developed as part of the Generative AI .*
 
 ---
 
