@@ -247,6 +247,11 @@ class LoginRequest(BaseModel):
     password: str
 
 
+class ResetPasswordRequest(BaseModel):
+    email: str
+    newPassword: str
+
+
 class UpdateProfileRequest(BaseModel):
     fullName: Optional[str] = None
     password: Optional[str] = None
@@ -342,12 +347,49 @@ def login(req: LoginRequest) -> Dict[str, Any]:
 
     with get_connection() as conn:
         row = conn.execute("SELECT * FROM auth_users WHERE email = ?", (email,)).fetchone()
-        if not row or not _verify_password(req.password, row["password_hash"], row["password_salt"]):
-            raise HTTPException(status_code=401, detail="Invalid email or password.")
+        if not row:
+            raise HTTPException(
+                status_code=401,
+                detail="No account found for this email. Please switch to Sign Up to create one.",
+            )
+        if not _verify_password(req.password, row["password_hash"], row["password_salt"]):
+            raise HTTPException(
+                status_code=401,
+                detail="Incorrect password. Use the eye icon to check or click Forgot password?",
+            )
 
     token = _create_session(row["id"])
     _log_activity(row["id"], "auth", "Signed in to Resumate AI")
     return {"user": _public_user(row), "token": token}
+
+
+@app.post("/api/auth/reset-password")
+def reset_password(req: ResetPasswordRequest) -> Dict[str, Any]:
+    _init_auth_tables()
+    email = req.email.strip().lower()
+    if not re.match(r"^[^\s@]+@[^\s@]+\.[^\s@]+$", email):
+        raise HTTPException(status_code=400, detail="Please enter a valid email address.")
+    if len(req.newPassword) < 6:
+        raise HTTPException(status_code=400, detail="New password must be at least 6 characters.")
+
+    with get_connection() as conn:
+        row = conn.execute("SELECT * FROM auth_users WHERE email = ?", (email,)).fetchone()
+        if not row:
+            raise HTTPException(
+                status_code=404,
+                detail="No account found for this email. Please switch to Sign Up to create one.",
+            )
+        new_hash, new_salt = _hash_password(req.newPassword)
+        conn.execute(
+            "UPDATE auth_users SET password_hash = ?, password_salt = ? WHERE id = ?",
+            (new_hash, new_salt, row["id"]),
+        )
+        conn.execute("DELETE FROM auth_sessions WHERE user_id = ?", (row["id"],))
+        updated = conn.execute("SELECT * FROM auth_users WHERE id = ?", (row["id"],)).fetchone()
+
+    token = _create_session(row["id"])
+    _log_activity(row["id"], "auth", "Reset account password")
+    return {"user": _public_user(updated), "token": token}
 
 
 @app.get("/api/auth/me")

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X, Lock, Mail, User as UserIcon, Sparkles, ArrowRight, CheckCircle2, Eye, EyeOff } from 'lucide-react';
-import { registerUser, loginUser } from '../services/db';
+import { registerUser, loginUser, resetUserPassword } from '../services/db';
 import { User } from '../types';
 
 interface AuthModalProps {
@@ -66,12 +66,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         onSuccess(user);
         onClose();
       } else if (mode === 'forgot') {
-        if (!email.trim() || !email.includes('@')) throw new Error('Please enter a valid email address.');
-        setSuccessMessage(`Password reset instructions prepared for ${email}.`);
+        if (!email.trim() || !email.includes('@')) throw new Error('Please enter your registered email address.');
+        if (password.length < 6) throw new Error('New password must be at least 6 characters.');
+        if (password !== confirmPassword) throw new Error('Passwords do not match.');
+
+        const user = await resetUserPassword(email.trim(), password);
+        setSuccessMessage('Password updated! Signing you in...');
         setTimeout(() => {
-          setMode('login');
-          setSuccessMessage('');
-        }, 2500);
+          onSuccess(user);
+          onClose();
+        }, 400);
       }
     } catch (err: any) {
       setError(err.message || 'An error occurred during authentication.');
@@ -205,17 +209,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </div>
           </div>
 
-          {mode !== 'forgot' && (
-            <div>
+          <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  Password
+                  {mode === 'forgot' ? 'New Password' : 'Password'}
                 </label>
                 {mode === 'login' && (
                   <button
                     type="button"
-                    onClick={() => { setMode('forgot'); setError(''); }}
-                    className="text-xs text-purple-400 hover:text-purple-300"
+                    onClick={() => { setMode('forgot'); setError(''); setPassword(''); setConfirmPassword(''); }}
+                    className="text-xs text-[#60A5FA] hover:text-white"
                   >
                     Forgot password?
                   </button>
@@ -226,7 +229,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <input
                   type={showPassword ? 'text' : 'password'}
                   required
-                  placeholder="Enter your password"
+                  placeholder={mode === 'forgot' ? 'Enter new password (min 6 chars)' : 'Enter your password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="w-full pl-10 pr-11 py-2.5 rounded-xl bg-[#080B12]/90 border border-[#145BDB]/30 focus:border-[#145BDB] text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-[#145BDB]/25 transition-all"
@@ -242,12 +245,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 </button>
               </div>
             </div>
-          )}
 
-          {mode === 'register' && (
+          {(mode === 'register' || mode === 'forgot') && (
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
-                Confirm Password
+                {mode === 'forgot' ? 'Confirm New Password' : 'Confirm Password'}
               </label>
               <div className="relative">
                 <Lock className="absolute left-3.5 top-3 w-4 h-4 text-slate-400" />
@@ -284,7 +286,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <span>
                   {mode === 'login' && 'Sign In to Dashboard'}
                   {mode === 'register' && 'Complete Registration'}
-                  {mode === 'forgot' && 'Send Reset Link'}
+                  {mode === 'forgot' && 'Reset Password & Sign In'}
                 </span>
                 <ArrowRight className="w-4 h-4" />
               </>

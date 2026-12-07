@@ -93,6 +93,15 @@ export async function loginUser(email: string, password: string): Promise<User> 
   return res.user;
 }
 
+export async function resetUserPassword(email: string, newPassword: string): Promise<User> {
+  const res = await apiFetch<{ user: User; token: string }>('/api/auth/reset-password', {
+    method: 'POST',
+    body: JSON.stringify({ email, newPassword }),
+  });
+  setAuthSession(res.token, res.user);
+  return res.user;
+}
+
 export async function logoutUser(): Promise<void> {
   const token = getAuthToken();
   clearAuthSession();
