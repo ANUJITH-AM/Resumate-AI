@@ -4,6 +4,7 @@
 # ============================================================
 
 import os
+import tempfile
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -12,7 +13,7 @@ load_dotenv()
 
 # ── Paths ────────────────────────────────────────────────────
 BASE_DIR = Path(__file__).parent
-DATA_DIR = Path("/tmp/resumate_data") if os.getenv("VERCEL") else (BASE_DIR / "data")
+DATA_DIR = (Path(tempfile.gettempdir()) / "resumate_data") if os.getenv("VERCEL") else (BASE_DIR / "data")
 ASSETS_DIR = BASE_DIR / "assets"
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 
