@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Lock, Mail, User as UserIcon, Sparkles, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { X, Lock, Mail, User as UserIcon, Sparkles, ArrowRight, CheckCircle2, Eye, EyeOff } from 'lucide-react';
 import { registerUser, loginUser } from '../services/db';
 import { User } from '../types';
 
@@ -23,6 +23,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [loading, setLoading] = useState(false);
@@ -222,13 +224,22 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <div className="relative">
                 <Lock className="absolute left-3.5 top-3 w-4 h-4 text-slate-400" />
                 <input
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   required
-                  placeholder="••••••••"
+                  placeholder="Enter your password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900/90 border border-purple-500/20 focus:border-purple-500 text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition-all"
+                  className="w-full pl-10 pr-11 py-2.5 rounded-xl bg-[#080B12]/90 border border-[#145BDB]/30 focus:border-[#145BDB] text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-[#145BDB]/25 transition-all"
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  title={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-3 top-2.5 p-1 rounded-md text-slate-400 hover:text-white transition-colors"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
               </div>
             </div>
           )}
@@ -241,13 +252,22 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <div className="relative">
                 <Lock className="absolute left-3.5 top-3 w-4 h-4 text-slate-400" />
                 <input
-                  type="password"
+                  type={showConfirmPassword ? 'text' : 'password'}
                   required
-                  placeholder="••••••••"
+                  placeholder="Re-enter your password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900/90 border border-purple-500/20 focus:border-purple-500 text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition-all"
+                  className="w-full pl-10 pr-11 py-2.5 rounded-xl bg-[#080B12]/90 border border-[#145BDB]/30 focus:border-[#145BDB] text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-[#145BDB]/25 transition-all"
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPassword((prev) => !prev)}
+                  aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+                  title={showConfirmPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-3 top-2.5 p-1 rounded-md text-slate-400 hover:text-white transition-colors"
+                >
+                  {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
               </div>
             </div>
           )}
@@ -255,7 +275,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           <button
             type="submit"
             disabled={loading}
-            className="w-full mt-2 py-3 px-4 rounded-xl bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white font-bold text-sm shadow-lg shadow-purple-600/30 hover:shadow-purple-500/50 transition-all duration-300 flex items-center justify-center gap-2"
+            className="w-full mt-2 py-3 px-4 rounded-xl bg-[#145BDB] hover:bg-[#1E68F0] text-white font-bold text-sm shadow-lg shadow-[#145BDB]/35 transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-60"
           >
             {loading ? (
               <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>

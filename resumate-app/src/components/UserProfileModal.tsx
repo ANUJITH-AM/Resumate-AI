@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, User as UserIcon, Mail, Lock, ShieldCheck, CheckCircle2, LogOut, Calendar } from 'lucide-react';
+import { X, User as UserIcon, Mail, Lock, ShieldCheck, CheckCircle2, LogOut, Calendar, Eye, EyeOff } from 'lucide-react';
 import { User } from '../types';
 import { updateUserProfile } from '../services/db';
 
@@ -18,13 +18,19 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
   onUpdate,
   onLogout,
 }) => {
-  if (!isOpen || !user) return null;
-
-  const [fullName, setFullName] = useState(user.fullName);
+  const [fullName, setFullName] = useState(user?.fullName || '');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [success, setSuccess] = useState('');
   const [error, setError] = useState('');
+
+  React.useEffect(() => {
+    if (user) setFullName(user.fullName);
+  }, [user, isOpen]);
+
+  if (!isOpen || !user) return null;
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -131,12 +137,20 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                 <div className="relative">
                   <Lock className="absolute left-3.5 top-3 w-4 h-4 text-slate-400" />
                   <input
-                    type="password"
+                    type={showPassword ? 'text' : 'password'}
                     placeholder="Leave blank to keep unchanged"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900 border border-purple-500/20 text-white text-sm focus:outline-none focus:border-purple-500"
+                    className="w-full pl-10 pr-11 py-2.5 rounded-xl bg-slate-900 border border-[#145BDB]/30 text-white text-sm focus:outline-none focus:border-[#145BDB]"
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-3 top-2.5 p-1 rounded-md text-slate-400 hover:text-white transition-colors"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
                 </div>
               </div>
 
@@ -146,12 +160,20 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                   <div className="relative">
                     <Lock className="absolute left-3.5 top-3 w-4 h-4 text-slate-400" />
                     <input
-                      type="password"
+                      type={showConfirmPassword ? 'text' : 'password'}
                       placeholder="Confirm new password"
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
-                      className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900 border border-purple-500/20 text-white text-sm focus:outline-none focus:border-purple-500"
+                      className="w-full pl-10 pr-11 py-2.5 rounded-xl bg-slate-900 border border-[#145BDB]/30 text-white text-sm focus:outline-none focus:border-[#145BDB]"
                     />
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirmPassword((prev) => !prev)}
+                      aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+                      className="absolute right-3 top-2.5 p-1 rounded-md text-slate-400 hover:text-white transition-colors"
+                    >
+                      {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
                   </div>
                 </div>
               )}
