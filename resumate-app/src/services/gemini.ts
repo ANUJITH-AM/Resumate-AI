@@ -1,5 +1,5 @@
 import { ResumeData } from '../types';
-import { getAuthToken } from './db';
+import { apiUrl, getAuthToken } from './db';
 
 async function postAI<T>(endpoint: string, body: unknown): Promise<T> {
   const token = getAuthToken();
@@ -10,7 +10,7 @@ async function postAI<T>(endpoint: string, body: unknown): Promise<T> {
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  const res = await fetch(endpoint, {
+  const res = await fetch(apiUrl(endpoint), {
     method: 'POST',
     headers,
     body: JSON.stringify(body),
@@ -75,7 +75,7 @@ export async function extractResumeFileText(file: File): Promise<string> {
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
   }
-  const res = await fetch('/api/ats/extract', {
+  const res = await fetch(apiUrl('/api/ats/extract'), {
     method: 'POST',
     headers,
     body: formData,

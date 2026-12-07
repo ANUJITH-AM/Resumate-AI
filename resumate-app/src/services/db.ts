@@ -2,6 +2,12 @@ import { User, ResumeData, CoverLetterData, UserActivity } from '../types';
 
 const TOKEN_KEY = 'resumate_auth_token_v1';
 const USER_CACHE_KEY = 'resumate_auth_user_v1';
+const API_BASE = ((import.meta.env.VITE_API_BASE_URL as string | undefined) || '').trim().replace(/\/+$/, '');
+
+export function apiUrl(path: string): string {
+  const normalized = path.startsWith('/') ? path : `/${path}`;
+  return `${API_BASE}${normalized}`;
+}
 
 export function getAuthToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
@@ -29,11 +35,22 @@ async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> 
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  const res = await fetch(path, { ...options, headers });
+  let res: Response;
+  try {
+    res = await fetch(apiUrl(path), { ...options, headers });
+  } catch {
+    throw new Error('Unable to reach the authentication server. Please verify the backend is running.');
+  }
+
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     if (res.status === 401 && !path.includes('/api/auth/login')) {
       clearAuthSession();
+    }
+    if (res.status === 404 && !data.detail && !data.message) {
+      throw new Error(
+        `API endpoint not found (${path}). Verify the FastAPI backend is running or VITE_API_BASE_URL / Vercel rewrites are configured.`
+      );
     }
     throw new Error(data.detail || data.message || `Request failed (${res.status})`);
   }
@@ -106,7 +123,7 @@ export async function logoutUser(): Promise<void> {
   const token = getAuthToken();
   clearAuthSession();
   if (token) {
-    await fetch('/api/auth/logout', {
+    await fetch(apiUrl('/api/auth/logout'), {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}` },
     }).catch(() => {});

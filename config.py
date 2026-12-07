@@ -12,9 +12,9 @@ load_dotenv()
 
 # ── Paths ────────────────────────────────────────────────────
 BASE_DIR = Path(__file__).parent
-DATA_DIR = BASE_DIR / "data"
+DATA_DIR = Path("/tmp/resumate_data") if os.getenv("VERCEL") else (BASE_DIR / "data")
 ASSETS_DIR = BASE_DIR / "assets"
-DATA_DIR.mkdir(exist_ok=True)
+DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 # ── Gemini API ───────────────────────────────────────────────
 GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "")
