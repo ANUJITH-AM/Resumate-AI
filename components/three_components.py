@@ -234,7 +234,7 @@ def render_hero_3d_scene(height: int = 540):
 
             ctx.fillStyle = '#ffffff';
             ctx.font = 'bold 28px Inter, Arial, sans-serif';
-            ctx.fillText('AARAV SHARMA', 52, 76);
+            ctx.fillText('[YOUR FULL NAME]', 52, 76);
             ctx.fillStyle = '#bae6fd';
             ctx.font = '16px Inter, Arial, sans-serif';
             ctx.fillText('Senior AI & Full-Stack Engineer', 52, 104);

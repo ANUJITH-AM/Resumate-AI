@@ -187,7 +187,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       id: `r-${r.id}`,
       kind: 'Resume',
       title: r.title || r.personal?.fullName || 'Untitled Resume',
-      meta: r.templateId.replace(/-/g, ' '),
+      meta: (r.templateId || 'modern_professional').replace(/[-_]/g, ' '),
       onOpen: () => onPreviewResume(r),
       onEdit: () => onNavigate('create-resume', r),
       onDelete: () => onDeleteResume(r.id),
@@ -207,8 +207,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
     <div className="space-y-6">
       {/* Hero Card (.glass.holo.rounded-3xl) */}
       <section className="glass holo relative overflow-hidden rounded-3xl p-6 sm:p-8 lg:p-10">
-        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[hsl(268_96%_62%)] opacity-25 blur-[80px] drift" />
-        <div className="pointer-events-none absolute -bottom-28 -left-20 h-64 w-64 rounded-full bg-[hsl(186_96%_58%)] opacity-15 blur-[80px] drift-slow" />
+        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#145BDB] opacity-30 blur-[80px] drift" />
+        <div className="pointer-events-none absolute -bottom-28 -left-20 h-64 w-64 rounded-full bg-[#38BDF8] opacity-15 blur-[80px] drift-slow" />
 
         <div className="relative grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
           <div className="fade-up">
@@ -230,7 +230,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             <div className="mt-6 flex flex-wrap gap-2.5">
               <button
                 onClick={() => onNavigate('create-resume')}
-                className="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 px-4 py-2.5 text-[13px] font-semibold text-white shadow-lg shadow-blue-600/25 transition hover:-translate-y-0.5 hover:brightness-110"
+                className="group inline-flex items-center gap-2 rounded-full bg-[#145BDB] px-5 py-2.5 text-[13px] font-semibold text-white shadow-[0_12px_35px_-10px_rgba(20,91,219,0.75)] transition hover:-translate-y-0.5 hover:bg-[#1E68F0]"
               >
                 <FileText size={15} /> Create a resume
                 <ArrowUpRight
@@ -241,7 +241,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
               <button
                 onClick={() => onNavigate('create-cover-letter')}
-                className="inline-flex items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-[13px] font-semibold text-blue-700 transition hover:-translate-y-0.5 hover:bg-blue-100"
+                className="inline-flex items-center gap-2 rounded-full bg-[#FFFFFF] text-[#080B12] px-5 py-2.5 text-[13px] font-semibold shadow-md transition hover:-translate-y-0.5 hover:bg-[#F1F5F9]"
               >
                 <Mail size={15} /> Write a cover letter
               </button>
@@ -264,7 +264,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 {STACK_CARDS.map((card, idx) => (
                   <div
                     key={card.z}
-                    className={`absolute h-[230px] w-[180px] rounded-[20px] border border-blue-200/80 bg-gradient-to-br from-white via-blue-50/90 to-sky-100/80 shadow-[0_24px_48px_-18px_rgba(37,99,235,0.28)] ${card.blur}`}
+                    className={`absolute h-[230px] w-[180px] rounded-[20px] border border-violet-400/25 bg-gradient-to-br from-[#17152e]/95 via-[#0e0d1d]/95 to-[#1f1642]/90 shadow-[0_30px_60px_-20px_rgba(109,40,217,0.6),inset_0_1px_0_rgba(255,255,255,0.18)] ${card.blur}`}
                     style={{
                       transform: `translate3d(${idx * 14 - 14}px, ${card.y}px, ${card.z}px) rotateX(9deg) rotateY(${card.ry}deg) rotateZ(${card.rz}deg)`,
                       opacity: 1 - idx * 0.08,
@@ -273,22 +273,22 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     <div className="grid-lines absolute inset-0 rounded-[20px] opacity-40" />
                     <div className="relative flex h-full flex-col p-5">
                       <div className="flex items-center gap-2.5">
-                        <span className="h-7 w-7 rounded-full bg-gradient-to-br from-blue-600 to-sky-400 shadow-md" />
+                        <span className="h-7 w-7 rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 shadow-[0_0_18px_rgba(124,58,237,0.7)]" />
                         <span className="flex-1 space-y-1.5">
-                          <span className="block h-[4px] w-[52%] rounded-full bg-slate-800/75" />
-                          <span className="block h-[3px] w-[34%] rounded-full bg-blue-500/70" />
+                          <span className="block h-[4px] w-[52%] rounded-full bg-white/75" />
+                          <span className="block h-[3px] w-[34%] rounded-full bg-violet-400/75" />
                         </span>
                       </div>
-                      <span className="mt-4 block h-px w-full bg-blue-200" />
+                      <span className="mt-4 block h-px w-full bg-white/15" />
                       <div className="mt-4 space-y-[7px]">
-                        <span className="block h-[3px] w-full rounded-full bg-slate-400/70" />
-                        <span className="block h-[3px] w-[86%] rounded-full bg-slate-400/50" />
-                        <span className="block h-[3px] w-[64%] rounded-full bg-slate-400/35" />
+                        <span className="block h-[3px] w-full rounded-full bg-white/45" />
+                        <span className="block h-[3px] w-[86%] rounded-full bg-white/30" />
+                        <span className="block h-[3px] w-[64%] rounded-full bg-white/20" />
                       </div>
                       <div className="mt-auto flex gap-1.5">
-                        <span className="h-[6px] w-12 rounded-full bg-blue-500/60" />
-                        <span className="h-[6px] w-8 rounded-full bg-sky-400/60" />
-                        <span className="h-[6px] w-10 rounded-full bg-slate-300" />
+                        <span className="h-[6px] w-12 rounded-full bg-violet-500/60" />
+                        <span className="h-[6px] w-8 rounded-full bg-indigo-400/60" />
+                        <span className="h-[6px] w-10 rounded-full bg-white/20" />
                       </div>
                     </div>
                   </div>
@@ -342,16 +342,16 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     <Sparkles size={14} />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[12.5px] text-slate-100">{act.description}</p>
+                    <p className="truncate text-[12.5px] text-slate-100">{act.description || 'Workspace activity'}</p>
                     <p className="truncate text-[11px] text-slate-500">
-                      {act.activityType.replace(/_/g, ' ').toLowerCase()}
+                      {(act.activityType || 'activity').replace(/_/g, ' ').toLowerCase()}
                     </p>
                   </div>
                   <span className="shrink-0 text-[11px] text-slate-500">
-                    {new Date(act.createdAt).toLocaleDateString('en-US', {
+                    {act.createdAt ? new Date(act.createdAt).toLocaleDateString('en-US', {
                       month: 'short',
                       day: 'numeric',
-                    })}
+                    }) : 'Today'}
                   </span>
                 </li>
               ))}

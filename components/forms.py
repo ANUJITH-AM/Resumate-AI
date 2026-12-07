@@ -64,18 +64,18 @@ def step_personal(data: dict) -> dict:
     c1, c2 = st.columns(2)
     with c1:
         data["full_name"] = st.text_input("Full Name *", value=data.get("full_name", ""),
-                                           placeholder="e.g. Priya Sharma")
+                                           placeholder="Enter your full name")
         data["phone"]     = st.text_input("Phone Number", value=data.get("phone", ""),
-                                           placeholder="+91 98765 43210")
+                                           placeholder="Enter your phone number")
         data["linkedin"]  = st.text_input("LinkedIn URL", value=data.get("linkedin", ""),
-                                           placeholder="https://linkedin.com/in/...")
+                                           placeholder="https://linkedin.com/in/your-profile")
         data["portfolio"] = st.text_input("Portfolio Website", value=data.get("portfolio", ""),
-                                           placeholder="https://yoursite.com")
+                                           placeholder="https://your-portfolio.com")
     with c2:
         data["email"]    = st.text_input("Email Address *", value=data.get("email", ""),
-                                          placeholder="you@email.com")
+                                          placeholder="Enter your email address")
         data["location"] = st.text_input("Location", value=data.get("location", ""),
-                                          placeholder="Bengaluru, India")
+                                          placeholder="City, Country")
         data["github"]   = st.text_input("GitHub URL", value=data.get("github", ""),
                                           placeholder="https://github.com/...")
 

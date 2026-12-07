@@ -14,12 +14,10 @@ import { DocumentPreviewModal } from './components/DocumentPreviewModal';
 
 import { 
   initDB, 
-  getCurrentUser, 
+  getCurrentUser,
+  verifySession,
   logoutUser, 
-  getResumes, 
-  getCoverLetters, 
-  getUserActivities, 
-  getUserStatistics, 
+  fetchUserWorkspace,
   saveResume, 
   deleteResume, 
   saveCoverLetter, 
@@ -29,7 +27,8 @@ import {
 import { User, ResumeData, CoverLetterData, UserActivity } from './types';
 
 export function App() {
-  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [currentUser, setCurrentUser] = useState<User | null>(() => getCurrentUser());
+  const [isAuthChecking, setIsAuthChecking] = useState<boolean>(true);
   const [activeTab, setActiveTab] = useState<string>('dashboard');
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
@@ -43,7 +42,7 @@ export function App() {
     totalResumes: 0,
     totalCoverLetters: 0,
     totalDocuments: 0,
-    lastUpdated: 'Today',
+    lastUpdated: 'No activity yet',
   });
 
   // Active Document for Editing or Previewing
@@ -59,37 +58,55 @@ export function App() {
     type: 'resume',
   });
 
-  // Initialize DB and load initial data
-  useEffect(() => {
-    initDB();
-    const user = getCurrentUser();
-    setCurrentUser(user);
-    if (user) {
-      loadUserData(user.id);
+  const loadUserData = async () => {
+    try {
+      const ws = await fetchUserWorkspace();
+      setResumes(ws.resumes);
+      setCoverLetters(ws.coverLetters);
+      setActivities(ws.activities);
+      setStats(ws.stats);
+    } catch {
+      setCurrentUser(null);
+      setResumes([]);
+      setCoverLetters([]);
+      setActivities([]);
     }
+  };
+
+  // Verify backend session on mount / refresh
+  useEffect(() => {
+    let mounted = true;
+    initDB();
+    (async () => {
+      const verified = await verifySession();
+      if (!mounted) return;
+      setCurrentUser(verified);
+      if (verified) {
+        await loadUserData();
+      } else {
+        setResumes([]);
+        setCoverLetters([]);
+        setActivities([]);
+      }
+      if (mounted) setIsAuthChecking(false);
+    })();
+    return () => {
+      mounted = false;
+    };
   }, []);
 
-  const loadUserData = (userId: string) => {
-    const res = getResumes(userId);
-    const cls = getCoverLetters(userId);
-    const acts = getUserActivities(userId);
-    const st = getUserStatistics(userId);
-
-    setResumes(res);
-    setCoverLetters(cls);
-    setActivities(acts);
-    setStats(st);
-  };
-
-  const handleAuthSuccess = (user: User) => {
+  const handleAuthSuccess = async (user: User) => {
     setCurrentUser(user);
-    loadUserData(user.id);
+    setIsAuthOpen(false);
     setActiveTab('dashboard');
+    await loadUserData();
   };
 
-  const handleLogout = () => {
-    logoutUser();
+  const handleLogout = async () => {
+    await logoutUser();
     setCurrentUser(null);
+    setIsProfileOpen(false);
+    setPreviewModal({ isOpen: false, type: 'resume' });
     setResumes([]);
     setCoverLetters([]);
     setActivities([]);
@@ -102,9 +119,16 @@ export function App() {
     setEditingResume(null);
     setEditingCoverLetter(null);
     setActiveTab('dashboard');
+    setAuthMode('login');
   };
 
   const handleNavigate = (tab: string, extraData?: any) => {
+    if (!currentUser) {
+      setAuthMode('login');
+      setIsAuthOpen(true);
+      return;
+    }
+
     if (extraData && tab === 'create-resume') {
       setEditingResume(extraData);
     } else if (tab === 'create-resume') {
@@ -121,43 +145,47 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleSaveResume = (resumeData: Partial<ResumeData>) => {
+  const handleSaveResume = async (resumeData: Partial<ResumeData>) => {
     if (!currentUser) {
       setIsAuthOpen(true);
       return;
     }
-    saveResume(resumeData, currentUser.id);
-    loadUserData(currentUser.id);
+    await saveResume(resumeData, currentUser.id);
+    await loadUserData();
     setActiveTab('dashboard');
   };
 
-  const handleDeleteResume = (id: string) => {
+  const handleDeleteResume = async (id: string) => {
     if (!currentUser) return;
     if (confirm('Are you sure you want to delete this resume?')) {
-      deleteResume(id, currentUser.id);
-      loadUserData(currentUser.id);
+      await deleteResume(id, currentUser.id);
+      await loadUserData();
     }
   };
 
-  const handleSaveCoverLetter = (letterData: Partial<CoverLetterData>) => {
+  const handleSaveCoverLetter = async (letterData: Partial<CoverLetterData>) => {
     if (!currentUser) {
       setIsAuthOpen(true);
       return;
     }
-    saveCoverLetter(letterData, currentUser.id);
-    loadUserData(currentUser.id);
+    await saveCoverLetter(letterData, currentUser.id);
+    await loadUserData();
     setActiveTab('dashboard');
   };
 
-  const handleDeleteCoverLetter = (id: string) => {
+  const handleDeleteCoverLetter = async (id: string) => {
     if (!currentUser) return;
     if (confirm('Are you sure you want to delete this cover letter?')) {
-      deleteCoverLetter(id, currentUser.id);
-      loadUserData(currentUser.id);
+      await deleteCoverLetter(id, currentUser.id);
+      await loadUserData();
     }
   };
 
   const handleSelectTemplate = (templateId: string, color: string) => {
+    if (!currentUser) {
+      setIsAuthOpen(true);
+      return;
+    }
     if (editingResume) {
       setEditingResume({
         ...editingResume,
@@ -172,6 +200,34 @@ export function App() {
     }
     setActiveTab('create-resume');
   };
+
+  // Authentication-First Gate: unauthenticated users cannot access any internal page
+  if (isAuthChecking) {
+    return (
+      <div className="relative min-h-screen text-slate-100 font-sans flex items-center justify-center">
+        <AmbientBackground />
+        <div className="relative z-20 flex flex-col items-center gap-3">
+          <div className="w-10 h-10 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin" />
+          <p className="text-xs font-medium text-slate-400">Verifying your session...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!currentUser) {
+    return (
+      <div className="relative min-h-screen text-slate-100 font-sans selection:bg-purple-600 selection:text-white">
+        <AmbientBackground />
+        <AuthModal
+          isOpen={true}
+          standalone={true}
+          initialMode={authMode}
+          onClose={() => {}}
+          onSuccess={handleAuthSuccess}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="relative min-h-screen text-slate-100 font-sans selection:bg-purple-600 selection:text-white">
@@ -220,11 +276,11 @@ export function App() {
               onOpenProfile={() => setIsProfileOpen(true)}
             />
           ) : (
-            <div className="glass rounded-3xl p-8 sm:p-12 text-center max-w-2xl mx-auto space-y-5 mt-8">
-              <h1 className="font-heading text-3xl font-bold text-slate-900">
+            <div className="glass holo rounded-3xl p-8 sm:p-12 text-center max-w-2xl mx-auto space-y-5 mt-8">
+              <h1 className="font-heading text-3xl font-bold text-white">
                 Sign in to your <span className="text-gradient">Resumate AI</span> workspace
               </h1>
-              <p className="text-sm text-slate-600 max-w-md mx-auto">
+              <p className="text-sm text-slate-400 max-w-md mx-auto">
                 Create a free personal account or sign in with your email and password. Every user has private, isolated storage for resumes and cover letters.
               </p>
               <div className="flex flex-wrap justify-center gap-3 pt-2">
@@ -233,7 +289,7 @@ export function App() {
                     setAuthMode('login');
                     setIsAuthOpen(true);
                   }}
-                  className="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-md shadow-blue-600/20 transition"
+                  className="px-6 py-2.5 rounded-full bg-gradient-to-r from-indigo-500 to-violet-600 text-white text-sm font-semibold shadow-[0_0_24px_rgba(124,58,237,0.45)] transition hover:brightness-110"
                 >
                   Sign In
                 </button>
@@ -242,7 +298,7 @@ export function App() {
                     setAuthMode('register');
                     setIsAuthOpen(true);
                   }}
-                  className="px-6 py-2.5 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-sm font-semibold transition"
+                  className="px-6 py-2.5 rounded-full bg-white text-slate-950 hover:bg-slate-100 text-sm font-semibold transition"
                 >
                   Create Account
                 </button>

@@ -6,6 +6,7 @@ import { User } from '../types';
 interface AuthModalProps {
   isOpen: boolean;
   initialMode?: 'login' | 'register';
+  standalone?: boolean;
   onClose: () => void;
   onSuccess: (user: User) => void;
 }
@@ -13,6 +14,7 @@ interface AuthModalProps {
 export const AuthModal: React.FC<AuthModalProps> = ({
   isOpen,
   initialMode = 'login',
+  standalone = false,
   onClose,
   onSuccess,
 }) => {
@@ -77,33 +79,77 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
-      <div className="relative w-full max-w-md p-7 rounded-3xl bg-[#141942]/95 border border-purple-500/25 shadow-2xl shadow-purple-950/50 text-slate-100 backdrop-blur-xl">
+    <div className={standalone ? 'min-h-screen relative z-20 flex items-center justify-center p-4' : 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#080B12]/85 backdrop-blur-md animate-fadeIn'}>
+      <div className="relative w-full max-w-md p-7 sm:p-8 rounded-3xl bg-[#0D1B35]/90 border border-[#145BDB]/40 shadow-2xl shadow-[#145BDB]/20 text-white backdrop-blur-xl">
         
-        {/* Close Button */}
-        <button
-          onClick={onClose}
-          className="absolute top-5 right-5 p-2 rounded-full text-slate-400 hover:text-white bg-white/[0.06] hover:bg-white/[0.10] transition-all"
-        >
-          <X className="w-4 h-4" />
-        </button>
+        {/* Close Button (hidden when standalone auth gate) */}
+        {!standalone && (
+          <button
+            onClick={onClose}
+            aria-label="Close authentication modal"
+            className="absolute top-5 right-5 p-2 rounded-full text-slate-400 hover:text-white bg-white/[0.06] hover:bg-white/[0.10] transition-all"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        )}
 
         {/* Modal Header */}
         <div className="text-center mb-6">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-tr from-purple-600 to-blue-500 mb-3 shadow-lg shadow-purple-600/25">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#145BDB] mb-3 shadow-lg shadow-[#145BDB]/40">
             <Sparkles className="w-6 h-6 text-white" />
           </div>
+          {standalone && (
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#93C5FD] mb-1">
+              Resumate AI Studio
+            </p>
+          )}
           <h2 className="text-2xl font-black text-slate-100 tracking-tight">
             {mode === 'login' && 'Welcome Back'}
             {mode === 'register' && 'Create Your Account'}
             {mode === 'forgot' && 'Reset Password'}
           </h2>
           <p className="text-sm text-slate-400 mt-1">
-            {mode === 'login' && 'Enter your credentials to access your personal dashboard'}
-            {mode === 'register' && 'Sign up to start crafting AI-powered resumes in seconds'}
+            {mode === 'login' && 'Sign in with your email and password to access your workspace'}
+            {mode === 'register' && 'Create a secure account to build resumes, cover letters & ATS audits'}
             {mode === 'forgot' && 'Enter your email to receive recovery instructions'}
           </p>
         </div>
+
+        {/* Mode Switcher */}
+        {mode !== 'forgot' && (
+          <div className="grid grid-cols-2 gap-1.5 p-1 mb-5 rounded-xl bg-white/[0.04] border border-white/10">
+            <button
+              type="button"
+              onClick={() => {
+                setMode('login');
+                setError('');
+                setSuccessMessage('');
+              }}
+              className={`py-2 rounded-lg text-xs font-semibold transition-all ${
+                mode === 'login'
+                  ? 'bg-[#145BDB] text-white shadow-md shadow-[#145BDB]/30'
+                  : 'text-[#F1F5F9]/70 hover:text-white'
+              }`}
+            >
+              Sign In
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode('register');
+                setError('');
+                setSuccessMessage('');
+              }}
+              className={`py-2 rounded-lg text-xs font-semibold transition-all ${
+                mode === 'register'
+                  ? 'bg-[#145BDB] text-white shadow-md shadow-[#145BDB]/30'
+                  : 'text-[#F1F5F9]/70 hover:text-white'
+              }`}
+            >
+              Sign Up
+            </button>
+          </div>
+        )}
 
         {/* Error / Success alerts */}
         {error && (
@@ -131,7 +177,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <input
                   type="text"
                   required
-                  placeholder="Rahul Sharma"
+                  placeholder="Enter your full name"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900/90 border border-purple-500/20 focus:border-purple-500 text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition-all"
@@ -149,7 +195,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <input
                 type="email"
                 required
-                placeholder="name@example.com"
+                placeholder="Enter your email address"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900/90 border border-purple-500/20 focus:border-purple-500 text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500/20 transition-all"

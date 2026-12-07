@@ -270,7 +270,7 @@ export const CoverLetterBuilder: React.FC<CoverLetterBuilderProps> = ({
                   type="text"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="ANUJITH A M"
+                  placeholder="Enter your full name"
                   className="w-full px-3.5 py-2 rounded-xl bg-slate-900/90 border border-purple-500/20 text-white text-xs"
                 />
               </div>
@@ -280,7 +280,7 @@ export const CoverLetterBuilder: React.FC<CoverLetterBuilderProps> = ({
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
+                  placeholder="Enter your email address"
                   className="w-full px-3.5 py-2 rounded-xl bg-slate-900/90 border border-purple-500/20 text-white text-xs"
                 />
               </div>
@@ -293,7 +293,7 @@ export const CoverLetterBuilder: React.FC<CoverLetterBuilderProps> = ({
                   type="text"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="+91 98765 43210"
+                  placeholder="Enter phone number"
                   className="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-purple-500/20 text-white text-xs"
                 />
               </div>
@@ -303,7 +303,7 @@ export const CoverLetterBuilder: React.FC<CoverLetterBuilderProps> = ({
                   type="text"
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
-                  placeholder="Tamil Nadu, India"
+                  placeholder="City, Country"
                   className="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-purple-500/20 text-white text-xs"
                 />
               </div>
@@ -313,7 +313,7 @@ export const CoverLetterBuilder: React.FC<CoverLetterBuilderProps> = ({
                   type="text"
                   value={linkedin}
                   onChange={(e) => setLinkedin(e.target.value)}
-                  placeholder="linkedin.com/in/..."
+                  placeholder="linkedin.com/in/your-profile"
                   className="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-purple-500/20 text-white text-xs"
                 />
               </div>
@@ -324,7 +324,7 @@ export const CoverLetterBuilder: React.FC<CoverLetterBuilderProps> = ({
                 <label className="block text-xs font-semibold text-slate-400 mb-1">Target Company *</label>
                 <input
                   type="text"
-                  placeholder="e.g. Google, Microsoft"
+                  placeholder="Enter target company name"
                   value={companyName}
                   onChange={(e) => setCompanyName(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-purple-500/20 text-white text-sm"
@@ -335,7 +335,7 @@ export const CoverLetterBuilder: React.FC<CoverLetterBuilderProps> = ({
                 <label className="block text-xs font-semibold text-slate-400 mb-1">Job Position *</label>
                 <input
                   type="text"
-                  placeholder="e.g. Senior Software Engineer"
+                  placeholder="Enter target job title"
                   value={jobTitle}
                   onChange={(e) => setJobTitle(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-purple-500/20 text-white text-sm"

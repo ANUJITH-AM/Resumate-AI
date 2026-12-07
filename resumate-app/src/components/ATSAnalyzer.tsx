@@ -14,7 +14,7 @@ import mammoth from 'mammoth';
 import * as pdfjsLib from 'pdfjs-dist';
 import pdfWorker from 'pdfjs-dist/build/pdf.worker.mjs?url';
 import { ResumeData } from '../types';
-import { analyzeResumeATS, improveResumeFromATS, ATSAnalysisResult } from '../services/gemini';
+import { analyzeResumeATS, improveResumeFromATS, extractResumeFileText, ATSAnalysisResult } from '../services/gemini';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
 
@@ -61,20 +61,34 @@ export const ATSAnalyzer: React.FC<ATSAnalyzerProps> = ({
     setIsExtracting(true);
     setFileName(file.name);
     try {
-      const buffer = await file.arrayBuffer();
-      if (ext === 'docx') {
-        const res = await mammoth.extractRawText({ arrayBuffer: buffer });
-        setResumeText(res.value.trim());
-      } else {
-        const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
-        let fullText = '';
-        for (let i = 1; i <= pdf.numPages; i++) {
-          const page = await pdf.getPage(i);
-          const content = await page.getTextContent();
-          const strings = content.items.map((item: any) => item.str || '');
-          fullText += strings.join(' ') + '\n';
+      let extracted = '';
+      try {
+        const buffer = await file.arrayBuffer();
+        if (ext === 'docx') {
+          const res = await mammoth.extractRawText({ arrayBuffer: buffer });
+          extracted = res.value.trim();
+        } else {
+          const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+          let fullText = '';
+          for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const content = await page.getTextContent();
+            const strings = content.items.map((item: any) => item.str || '');
+            fullText += strings.join(' ') + '\n';
+          }
+          extracted = fullText.trim();
         }
-        setResumeText(fullText.trim());
+      } catch {
+        extracted = '';
+      }
+
+      if (!extracted) {
+        extracted = await extractResumeFileText(file);
+      }
+      if (!extracted) {
+        setExtractError(`No readable text found in ${file.name}. Please upload a text-based PDF or DOCX.`);
+      } else {
+        setResumeText(extracted);
       }
     } catch (err: any) {
       setExtractError(`Could not extract text from ${file.name}: ${err?.message || 'Unknown error'}`);

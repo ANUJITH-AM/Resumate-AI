@@ -397,7 +397,7 @@ export const ResumeBuilder: React.FC<ResumeBuilderProps> = ({
                 icon={User}
                 value={personal.fullName}
                 onChange={(v) => setPersonal({ ...personal, fullName: v })}
-                placeholder="e.g. Anujith A M"
+                placeholder="Enter your full name"
               />
               <IconInput
                 label="Email Address *"
@@ -405,7 +405,7 @@ export const ResumeBuilder: React.FC<ResumeBuilderProps> = ({
                 type="email"
                 value={personal.email}
                 onChange={(v) => setPersonal({ ...personal, email: v })}
-                placeholder="you@example.com"
+                placeholder="Enter your email address"
               />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <IconInput
@@ -413,14 +413,14 @@ export const ResumeBuilder: React.FC<ResumeBuilderProps> = ({
                   icon={Phone}
                   value={personal.phone}
                   onChange={(v) => setPersonal({ ...personal, phone: v })}
-                  placeholder="+91 98765 43210"
+                  placeholder="Enter your phone number"
                 />
                 <IconInput
                   label="Location"
                   icon={MapPin}
                   value={personal.address}
                   onChange={(v) => setPersonal({ ...personal, address: v })}
-                  placeholder="Bengaluru, India"
+                  placeholder="City, Country"
                 />
               </div>
               <IconInput
@@ -627,7 +627,7 @@ export const ResumeBuilder: React.FC<ResumeBuilderProps> = ({
                         next[idx].position = v;
                         setExperience(next);
                       }}
-                      placeholder="Generative AI Intern"
+                      placeholder="Enter job title"
                     />
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <IconInput
@@ -639,7 +639,7 @@ export const ResumeBuilder: React.FC<ResumeBuilderProps> = ({
                           next[idx].company = v;
                           setExperience(next);
                         }}
-                        placeholder="Wyntrix Innovation"
+                        placeholder="Enter company name"
                       />
                       <IconInput
                         label="Duration"
@@ -748,7 +748,7 @@ export const ResumeBuilder: React.FC<ResumeBuilderProps> = ({
                       next[idx].title = v;
                       setProjects(next);
                     }}
-                    placeholder="Resumate AI Studio"
+                    placeholder="Enter project title"
                   />
                   <IconInput
                     label="Technologies Used"

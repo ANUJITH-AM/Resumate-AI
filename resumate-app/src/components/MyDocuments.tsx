@@ -150,7 +150,7 @@ export const MyDocuments: React.FC<MyDocumentsProps> = ({
                     <FileText className="w-3 h-3" /> Resume
                   </span>
                   <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/5 text-slate-300 border border-white/10 capitalize">
-                    {res.templateId.replace(/_/g, ' ')}
+                    {(res.templateId || 'modern_professional').replace(/[-_]/g, ' ')}
                   </span>
                 </div>
 

@@ -161,7 +161,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   </div>
                   <div>
                     <h3 className="text-base font-bold text-white flex items-center gap-1.5">
-                      Welcome Back, {currentUser ? currentUser.fullName : 'Rahul Sharma!'} 👋
+                      Welcome Back, {currentUser ? currentUser.fullName : 'User'}
                     </h3>
                     <p className="text-xs text-purple-300/80">Design Your Future. One Resume at a Time.</p>
                   </div>
@@ -333,7 +333,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <div className="w-36 h-28 rounded-lg bg-slate-900 border border-purple-500/50 p-2 shadow-2xl z-10">
                 <div className="flex items-center gap-1.5 mb-1.5">
                   <div className="w-5 h-5 rounded-full bg-blue-500/40 flex items-center justify-center text-[8px] font-bold text-white">JD</div>
-                  <span className="text-[9px] font-bold text-white">John Doe</span>
+                  <span className="text-[9px] font-bold text-white">[Your Full Name]</span>
                 </div>
                 <div className="w-20 h-1 bg-purple-400 rounded mb-1.5" />
                 <div className="space-y-1">

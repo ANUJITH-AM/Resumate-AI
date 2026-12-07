@@ -26,7 +26,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
   const [success, setSuccess] = useState('');
   const [error, setError] = useState('');
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setSuccess('');
@@ -36,8 +36,13 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
       if (password && password.length < 6) throw new Error('New password must be at least 6 characters.');
       if (password && password !== confirmPassword) throw new Error('Passwords do not match.');
 
-      const updated = updateUserProfile(user.id, fullName.trim());
+      const updated = await updateUserProfile(user.id, {
+        fullName: fullName.trim(),
+        password: password || undefined,
+      });
       if (updated) onUpdate(updated);
+      setPassword('');
+      setConfirmPassword('');
       setSuccess('Profile successfully updated!');
       setTimeout(() => {
         setSuccess('');
